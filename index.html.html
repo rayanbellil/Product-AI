@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Product Gallery — Light/Dark + Animations</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #111318;
+      --text: #e8e8ea;
+      --muted: #b6bcc6;
+      --accent: #7c5cff;
+      --card: #161923;
+      --border: #232736;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Light theme overrides */
+    :root[data-theme="light"] {
+      --bg: #f7f7fb;
+      --panel: #ffffff;
+      --text: #0f1222;
+      --muted: #5d6472;
+      --accent: #5a48ff;
+      --card: #ffffff;
+      --border: #ececf4;
+      --shadow: 0 10px 30px rgba(21, 21, 43, 0.07);
+    }
+
+    /* Base reset */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,0.12), transparent 60%),
+                  radial-gradient(900px 500px at -10% 110%, rgba(124,92,255,0.12), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 3vw, 32px) 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+      z-index: 10;
+      backdrop-filter: saturate(1.1) blur(6px);
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.4vw, 26px);
+      letter-spacing: 0.2px;
+    }
+    .title span {
+      color: var(--muted);
+      font-size: clamp(12px, 1.6vw, 14px);
+    }
+
+    /* Theme toggle */
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toggle button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .toggle button:active { transform: scale(0.98); }
+    .toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .toggle svg { width: 18px; height: 18px; flex: 0 0 18px; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2.2vw, 22px);
+      margin-top: 28px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px)  { .grid { grid-template-columns: 1fr; } }
+
+    /* Card */
+    .card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 18px;
+      overflow: clip;
+      box-shadow: var(--shadow);
+      transform: translateY(8px);
+      opacity: 0;
+      transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .6s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease;
+      transition-delay: calc(var(--i, 0) * 120ms);
+    }
+    .card.in {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .card:hover { box-shadow: 0 16px 40px rgba(0,0,0,.18); }
+
+    .media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, transparent) 0%, transparent 60%),
+                  linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,0));
+      isolation: isolate;
+    }
+
+    .blob {
+      position: absolute;
+      width: 160%;
+      height: 160%;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 72%);
+      filter: blur(42px);
+      transform: translate(-10%, -20%) rotate(8deg);
+      opacity: .35;
+      z-index: 0;
+    }
+
+    .product-svg { position: relative; z-index: 1; width: 70%; max-width: 380px; height: auto; }
+
+    .content { padding: 16px 18px 18px; }
+    .brand { font-size: 12px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+    .name { margin: 6px 0 8px; font-size: clamp(18px, 2.2vw, 22px); }
+
+    .meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px;
+    }
+    .price { font-weight: 700; }
+
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .18s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); color: white; border-color: color-mix(in srgb, var(--accent), black 12%); }
+
+    /* Hover lift for whole card */
+    .card:has(.btn:hover), .card:hover { transform: translateY(-2px); }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .card, .toggle button { transition: none; }
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header" role="banner">
+      <div class="title">
+        <h1>Product Showcase</h1>
+        <span>3-card gallery • hover effects • smooth fade-ins</span>
+      </div>
+      <div class="toggle">
+        <button id="themeToggle" aria-pressed="false" aria-label="Toggle dark mode">
+          <!-- Icons will be swapped by JS; we include both for SSR fallback -->
+          <span id="iconWrap" aria-hidden="true"></span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="grid" id="grid" role="list">
+      <!-- Card 1 -->
+      <article class="card" role="listitem" style="--i:0">
+        <div class="media">
+          <div class="blob" aria-hidden="true"></div>
+          <!-- Minimal inline SVG mock product (laptop) -->
+          <svg class="product-svg" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="40" width="560" height="320" rx="18" fill="currentColor" opacity="0.08"/>
+            <rect x="90" y="70" width="500" height="260" rx="10" fill="currentColor" opacity="0.18"/>
+            <rect x="20" y="370" width="640" height="18" rx="9" fill="currentColor" opacity="0.22"/>
+          </svg>
+        </div>
+        <div class="content">
+          <div class="brand">Aurora</div>
+          <h3 class="name">AuroraBook 14 Pro</h3>
+          <div class="meta">
+            <div class="price">$1,199</div>
+            <div class="rating" aria-label="Rating 4.6 out of 5">★★★★★<span style="opacity:.35">☆</span></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary">Add to Cart</button>
+            <button class="btn">Details</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card" role="listitem" style="--i:1">
+        <div class="media">
+          <div class="blob" aria-hidden="true"></div>
+          <!-- Headphones -->
+          <svg class="product-svg" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="220" cy="210" r="120" fill="currentColor" opacity="0.14"/>
+            <circle cx="420" cy="210" r="120" fill="currentColor" opacity="0.14"/>
+            <rect x="160" y="160" width="60" height="140" rx="24" fill="currentColor" opacity="0.22"/>
+            <rect x="420" y="160" width="60" height="140" rx="24" fill="currentColor" opacity="0.22"/>
+            <rect x="220" y="100" width="200" height="40" rx="20" fill="currentColor" opacity="0.18"/>
+          </svg>
+        </div>
+        <div class="content">
+          <div class="brand">Nimbus</div>
+          <h3 class="name">Nimbus H7 Wireless</h3>
+          <div class="meta">
+            <div class="price">$249</div>
+            <div class="rating" aria-label="Rating 4.8 out of 5">★★★★★</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary">Add to Cart</button>
+            <button class="btn">Details</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card" role="listitem" style="--i:2">
+        <div class="media">
+          <div class="blob" aria-hidden="true"></div>
+          <!-- Smartwatch -->
+          <svg class="product-svg" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">
+            <rect x="220" y="110" width="200" height="200" rx="40" fill="currentColor" opacity="0.18"/>
+            <rect x="250" y="140" width="140" height="140" rx="28" fill="currentColor" opacity="0.22"/>
+            <rect x="200" y="130" width="40" height="160" rx="20" fill="currentColor" opacity="0.18"/>
+            <rect x="400" y="130" width="40" height="160" rx="20" fill="currentColor" opacity="0.18"/>
+          </svg>
+        </div>
+        <div class="content">
+          <div class="brand">Pulse</div>
+          <h3 class="name">Pulse Watch X</h3>
+          <div class="meta">
+            <div class="price">$329</div>
+            <div class="rating" aria-label="Rating 4.4 out of 5">★★★★☆</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary">Add to Cart</button>
+            <button class="btn">Details</button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Built with vanilla HTML/CSS/JS • Theme persists • Staggered fade-ins via IntersectionObserver
+    </footer>
+  </div>
+
+  <script>
+    (function initTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const label = document.getElementById('themeLabel');
+      const iconWrap = document.getElementById('iconWrap');
+
+      const sunIcon = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>`;
+      const moonIcon = `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3c.05 0 .1 0 .15 0a7 7 0 0 0 9.64 9.64Z"></path>
+        </svg>`;
+
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      root.setAttribute('data-theme', theme);
+
+      function renderToggle() {
+        const t = root.getAttribute('data-theme');
+        const dark = t === 'dark';
+        btn.setAttribute('aria-pressed', String(dark));
+        label.textContent = dark ? 'Dark' : 'Light';
+        iconWrap.innerHTML = dark ? moonIcon : sunIcon;
+        btn.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+      }
+
+      btn.addEventListener('click', () => {
+        const current = root.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        renderToggle();
+      });
+
+      renderToggle();
+    })();
+
+    // Staggered fade-in via IntersectionObserver
+    (function revealCards() {
+      const cards = document.querySelectorAll('.card');
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach(c => c.classList.add('in'));
+        return;
+      }
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+
+      cards.forEach(card => io.observe(card));
+    })();
+  </script>
+</body>
+</html>
